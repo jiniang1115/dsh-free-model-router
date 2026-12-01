@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Free model router">
+  <rect width="64" height="64" rx="14" fill="#0f766e"/>
+  <circle cx="18" cy="18" r="5" fill="#5eead4"/>
+  <circle cx="46" cy="18" r="5" fill="#5eead4"/>
+  <circle cx="18" cy="46" r="5" fill="#99f6e4"/>
+  <circle cx="46" cy="46" r="5" fill="#99f6e4"/>
+  <path d="M18 23v18M46 23v18M23 18h18M23 46h18" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+  <path d="M26 32h12" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M33 27l5 5-5 5" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

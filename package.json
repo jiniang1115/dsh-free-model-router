@@ -1,0 +1,55 @@
+{
+  "name": "dsh-free-router",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Free Model Router — 专门接入免密/免费额度模型的 DSH 插件：多通道自动降级链，把 Pollinations、Kilo、OVH、天翼 TeleAgent 等真正免密的通道汇成一个模型池，额度耗尽自动换路，不需要注册或 API Key。",
+  "license": "MIT",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "src",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "LICENSE",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "free-model",
+    "llm-provider",
+    "router",
+    "keyless"
+  ],
+  "scripts": {
+    "test": "node test/router.test.mjs && node test/chain.test.mjs",
+    "test:live": "node test/live.test.mjs",
+    "probe": "node .probe/probe.mjs"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.2",
+    "@deepseek-ai/dsh-llm": "^0.1.2-rc.1 || ^0.1.7-rc.2 || ^0.2.0-rc.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-llm": {
+      "optional": true
+    }
+  }
+}

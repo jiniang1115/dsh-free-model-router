@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "免费模型路由器",
+    "description": "把每一轮对话分配到多条免密免费通道（Pollinations、Kilo、OVHcloud、天翼 TeleAgent）上，某条通道额度耗尽时自动换路。无需注册，无需 API Key。"
+  }
+}
