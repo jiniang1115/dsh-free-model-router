@@ -1,5 +1,5 @@
 /**
- * dsh-free-router — a provider plugin that only speaks to free lanes.
+ * dsh-free-model-router — a provider plugin that only speaks to free lanes.
  *
  * The premise: a free-model plugin whose free models run out is not a free
  * model plugin. Every quota wall, every rate limit and every regional refusal
@@ -35,7 +35,7 @@ import { FreeRouter, ROUTE, ROUTE_LABEL } from './src/router.js'
  */
 const CREDENTIAL_KEY = 'free-router/lane-credentials'
 
-export const name = 'dsh-free-router'
+export const name = 'dsh-free-model-router'
 
 export const inject = ['llm']
 

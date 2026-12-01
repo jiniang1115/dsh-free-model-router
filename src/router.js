@@ -247,17 +247,17 @@ export class FreeRouter {
   async headersFor(channel) {
     switch (channel.auth?.kind) {
       case 'none':
-        return { accept: 'application/json', 'user-agent': 'dsh-free-router' }
+        return { accept: 'application/json', 'user-agent': 'dsh-free-model-router' }
       case 'bearer': {
         const token = await this.readCredential?.(channel.id)
         return {
           accept: 'application/json',
-          'user-agent': 'dsh-free-router',
+          'user-agent': 'dsh-free-model-router',
           ...(token ? { authorization: `Bearer ${token}` } : {}),
         }
       }
       default:
-        return { accept: 'application/json', 'user-agent': 'dsh-free-router' }
+        return { accept: 'application/json', 'user-agent': 'dsh-free-model-router' }
     }
   }
 

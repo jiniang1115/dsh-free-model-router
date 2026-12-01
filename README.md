@@ -1,4 +1,4 @@
-# dsh-free-router
+# dsh-free-model-router
 
 **专门接入免密免费模型的 DSH 插件。** 一个模型名，多条免费通道；某条通道额度耗尽时自动换路，用户看不到失败。
 
@@ -44,10 +44,10 @@
 ## 安装
 
 ```bash
-dsh plugin --profile <你的 profile> add dsh-free-router
+dsh plugin --profile <你的 profile> add dsh-free-model-router
 ```
 
-或直接在插件管理器里搜索 `dsh-free-router` 安装。
+或直接在插件管理器里搜索 `dsh-free-model-router` 安装。
 
 安装后模型选择器里会出现 **Free model router** 分组。
 

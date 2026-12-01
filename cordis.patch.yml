@@ -1,8 +1,8 @@
-# dsh-free-router bundle patch.
+# dsh-free-model-router bundle patch.
 #
 # One row mounts the Host half. The browser half is optional: this bundle is a
 # Host-only provider plugin, so `package.json` declares no `dsh.client` section.
 - insert:
     - id: free-router
-      name: 'dsh-free-router'
+      name: 'dsh-free-model-router'
       config: {}
