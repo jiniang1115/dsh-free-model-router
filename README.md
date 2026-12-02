@@ -51,6 +51,13 @@ dsh plugin --profile <你的 profile> add dsh-free-model-router
 
 安装后模型选择器里会出现 **Free model router** 分组。
 
+也可以直接从源码装：
+
+```bash
+git clone https://github.com/jiniang1115/dsh-free-model-router.git
+dsh plugin --profile <你的 profile> add "file:$(pwd)"
+```
+
 ## 三条设计规矩
 
 ### 1. 失败分四类，只有三类值得换路
@@ -121,6 +128,25 @@ node .probe/probe.mjs      # 通道连通性实测（复现本文表格）
 离线套件完全不出网：链路的每一条通道都被换成"按剧本拒绝"的桩，所以"配额墙之后换路"这件事是被**证明**的，不是被观察的。
 
 实网套件和探针要手动跑——依赖第三方可用性的东西不是测试，是探针。
+
+## 发布
+
+推送到 GitHub：
+
+```bash
+set GH_TOKEN=github_pat_...
+node scripts/publish-github.mjs
+```
+
+脚本会建仓（已存在则跳过）、推 `main`、打 `v<version>` 标签，然后**核对远端文件清单**——只报"push 成功"却没把文件传上去，是最该抓的那种失败。
+
+发布到 npm 时**必须显式指定公网 registry**：
+
+```bash
+npm publish --registry=https://registry.npmjs.org/
+```
+
+包里的 `.npmrc` 已经把 registry 钉死在 `registry.npmjs.org/`，覆盖全局设置——机器的全局 npm 配置指向公司 Nexus 镜像，而个人包不该进公司的仓库。
 
 ## 目录
 
