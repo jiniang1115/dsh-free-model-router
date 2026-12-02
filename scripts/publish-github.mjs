@@ -18,6 +18,12 @@
  * The script creates the repository if it does not exist, pushes `main`, and
  * then verifies that the remote actually carries the tree — a push that
  * reports success but leaves the remote short is the failure worth catching.
+ *
+ * Publishing to npm is a separate step, and it must name the public registry
+ * explicitly: the machine's global npm configuration points at the company
+ * Nexus mirror, and publishing there would deposit a personal package in the
+ * company registry. The package's own `.npmrc` pins the public registry, and
+ * `npm publish --registry=https://registry.npmjs.org/` says it again.
  */
 
 import { execFileSync } from 'node:child_process'
