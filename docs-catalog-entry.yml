@@ -1,0 +1,6 @@
+url: https://github.com/jiniang1115/dsh-free-model-router
+name: jiniang1115/dsh-free-model-router
+category: model
+description:
+  en: 'Routes every turn across several keyless free lanes — Pollinations, Kilo, OVHcloud and 天翼 TeleAgent — and falls through to the next one when a lane runs out of quota, so a spent pool never ends the conversation. No signup and no API key.'
+  zh: '把每一轮对话分配到多条免密免费通道（Pollinations、Kilo、OVHcloud、天翼 TeleAgent）上，某条通道额度耗尽时自动换路，额度用完也不会让对话断掉。无需注册，无需 API Key。'
