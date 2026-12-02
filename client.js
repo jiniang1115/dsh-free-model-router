@@ -187,19 +187,18 @@ window.__ModuleLoader__.load({
             `${lane.successes ?? 0} ${t('success')} · ${lane.failures ?? 0} ${t('failure')}`)));
     }
 
-    /** The page. */
-    function FreeRouterPage() {
+    /**
+     * The page.
+     *
+     * The seat asks a configuration entry for the view it wants: `summary`
+     * renders the one-liner alone, `page` renders the whole thing. This is a
+     * page — the lane table is the content — so the view is `page`.
+     */
+    function FreeRouterPage({ view }) {
       const [status, setStatus] = React.useState(null);
       const [error, setError] = React.useState('');
       const [busy, setBusy] = React.useState(false);
       const [tick, setTick] = React.useState(0);
-
-      // The dictionary comes from the host's locale service, so the page
-      // follows the interface language rather than carrying its own.
-      const t = React.useCallback((key) => {
-        const dictionary = status?.locale?.[key];
-        return typeof dictionary === 'string' ? dictionary : key;
-      }, [status]);
 
       const load = React.useCallback(async () => {
         setBusy(true);
@@ -216,10 +215,15 @@ window.__ModuleLoader__.load({
 
       React.useEffect(() => { load(); }, [load, tick]);
 
+      // The Host sends the dictionary resolved for the interface language; the
+      // bundled one covers the first paint.
       const locale = status?.locale ?? DICTIONARY.en;
-      // The Host sends the resolved dictionary for the interface language; the
-      // bundled one is the fallback before the first answer arrives.
       const text = (key) => typeof locale?.[key] === 'string' ? locale[key] : DICTIONARY.en[key] ?? key;
+
+      // The summary is the one-liner the seat shows on the list.
+      if (view === 'summary') {
+        return h('span', null, text('subtitle'));
+      }
 
       return h('div', { className: 'fmr-page' },
         h('style', null, STYLE),
