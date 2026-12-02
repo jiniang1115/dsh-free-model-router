@@ -32,7 +32,7 @@
     "keyless"
   ],
   "scripts": {
-    "test": "node test/router.test.mjs && node test/chain.test.mjs",
+    "test": "node test/router.test.mjs && node test/chain.test.mjs && node test/route.test.mjs",
     "test:live": "node test/live.test.mjs",
     "probe": "node .probe/probe.mjs"
   },
