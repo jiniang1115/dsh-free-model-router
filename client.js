@@ -255,14 +255,14 @@ window.__ModuleLoader__.load({
         // resolved copy with its status answer; this one covers the first
         // paint and the fallback.
         ctx.effect(() => ctx.locale.register(NAMESPACE, DICTIONARY), 'free-model-router: locale dictionary');
-        ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section',
-          id: 'free-model-router',
-          order: 26,
-          label: () => (ctx.locale.bind(NAMESPACE)('nav') ?? 'Free model router'),
-          locale: NAMESPACE,
+        // The page belongs on the plugin's own page in the Plugins panel: the
+        // bundle's configuration seat, which the host renders between the
+        // bundle's description and its rows.
+        ctx.effect(() => ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
+          name: 'plugins.bundle.config',
+          key: 'dsh-free-model-router',
           inject: () => ({ t: key => ctx.locale.bind(NAMESPACE)(key) ?? key }),
-        }, FreeRouterPage)), 'free-model-router: settings section');
+        }, FreeRouterPage)), 'free-model-router: the bundle page');
       },
     };
   },
