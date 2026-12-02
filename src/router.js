@@ -103,6 +103,31 @@ class LaneState {
     this.lastUsedAt = now
     this.asleepUntil = 0
   }
+
+  /**
+   * The lane's state, as one word.
+   *
+   * The states are what a user can act on: a lane that is *cooling* will come
+   * back on its own, a lane whose *quota is spent* will not, and a lane that
+   * was never tried is simply unknown.
+   */
+  state(now = Date.now()) {
+    if (this.successes > 0 && now >= this.asleepUntil) return 'ready'
+    const last = this.lastError
+    if (last === null || last === undefined) return 'unknown'
+    if (now < this.asleepUntil) {
+      // A quota wall or an exhausted credential does not clear by waiting
+      // alone, so it says so; a blip does.
+      if (last.kind === 'exhausted' || last.kind === 'quota' || last.kind === 'credential') return 'exhausted'
+      return 'cooling'
+    }
+    return 'ready'
+  }
+
+  /** How long this lane stays asleep, in seconds. */
+  cooldownSeconds(now = Date.now()) {
+    return Math.max(0, Math.ceil((this.asleepUntil - now) / 1000))
+  }
 }
 
 /**
@@ -172,6 +197,45 @@ export class FreeRouter {
   /** The catalog row for one model id. */
   rowFor(model) {
     return this.catalog.find(row => row.id === String(model ?? '').trim()) ?? null
+  }
+
+  /**
+   * What the router is doing, for the settings page.
+   *
+   * The page asks the Host rather than reading the router's memory, so what
+   * it shows is the live state and not a copy that can drift.
+   *
+   * @param {(channel: object) => Promise<string|undefined>} [readCredential]
+   * @returns {Promise<object>}
+   */
+  async report(readCredential = this.readCredential) {
+    const now = Date.now()
+    const lanes = []
+    for (const channel of this.channels) {
+      const lane = this.lanes.get(channel.id)
+      let credential = 'none'
+      if (channel.auth?.kind !== 'none') {
+        const value = await readCredential?.(channel.id)
+        credential = value === undefined || value === null ? 'missing' : 'configured'
+      }
+      lanes.push({
+        id: channel.id,
+        name: channel.name,
+        state: lane.state(now),
+        credential,
+        models: modelsOf(channel).length,
+        successes: lane.successes,
+        failures: lane.failures,
+        cooldownSeconds: lane.cooldownSeconds(now),
+        sticky: this.sticky?.channel === channel.id,
+        lastError: lane.lastError?.message ?? '',
+      })
+    }
+    return {
+      ok: true,
+      totalModels: this.catalog.length,
+      lanes,
+    }
   }
 
   /**

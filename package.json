@@ -7,18 +7,21 @@
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
+    "client.js",
     "src",
     "locale/*.json",
     "icon.svg",
     "cordis.patch.yml",
     "LICENSE",
-    "README.md"
+    "README.md",
+    ".npmrc"
   ],
   "keywords": [
     "dsh",
@@ -40,6 +43,11 @@
     "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
     }
   },
   "peerDependencies": {

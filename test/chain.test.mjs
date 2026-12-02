@@ -178,3 +178,52 @@ test('a lane with no credential is skipped rather than failing the turn', async 
   }))
   assert.equal(result.channel, 'free')
 })
+
+test('the report says which lane is awake, which is cooling and why', async () => {
+  const channels = [
+    { id: 'a', name: 'A', tier: 'keyless', base: 'https://a.test/v1', auth: { kind: 'none' }, models: [{ id: 'm', name: 'M', contextWindow: 1000, maxOutput: 100 }] },
+    { id: 'b', name: 'B', tier: 'account', base: 'https://b.test/v1', auth: { kind: 'teleagent' }, models: [{ id: 'm', name: 'M', contextWindow: 1000, maxOutput: 100 }] },
+  ]
+  const router = new FreeRouter({ channels, readCredential: async id => (id === 'b' ? { token: 'x' } : undefined) })
+
+  const before = await router.report()
+  assert.equal(before.ok, true)
+  assert.equal(before.totalModels, 1)
+  assert.equal(before.lanes.length, 2)
+  // Nothing has been tried, so nothing is known yet.
+  assert.equal(before.lanes[0].state, 'unknown')
+  // The keyless lane needs no credential; the account lane has one.
+  assert.equal(before.lanes[0].credential, 'none')
+  assert.equal(before.lanes[1].credential, 'configured')
+
+  // One refusal puts the lane to sleep, and the report says which kind.
+  await withFetch(async () => refusal(429, 'rate limit reached'), () => assert.rejects(
+    () => router.run({
+      model: 'm',
+      messages: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }],
+      emit: () => {},
+    }),
+  ))
+  const after = await router.report()
+  const lane = after.lanes.find(row => row.id === 'a')
+  assert.equal(lane.state, 'exhausted')
+  assert.ok(lane.cooldownSeconds > 0)
+  assert.match(lane.lastError, /rate limit/i)
+  assert.equal(lane.failures, 1)
+})
+
+test('the report marks the lane that answered last', async () => {
+  const channels = [
+    { id: 'a', name: 'A', tier: 'keyless', base: 'https://a.test/v1', auth: { kind: 'none' }, models: [{ id: 'm', name: 'M', contextWindow: 1000, maxOutput: 100 }] },
+  ]
+  const router = new FreeRouter({ channels })
+  await withFetch(async () => sse('ok'), () => router.run({
+    model: 'm',
+    messages: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }],
+    emit: () => {},
+  }))
+  const report = await router.report()
+  assert.equal(report.lanes[0].sticky, true)
+  assert.equal(report.lanes[0].state, 'ready')
+  assert.equal(report.lanes[0].successes, 1)
+})

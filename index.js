@@ -39,6 +39,86 @@ export const name = 'dsh-free-model-router'
 
 export const inject = ['llm']
 
+/** The Host route the settings page reads. */
+const HOST_ROUTE = '/_dsh/free-model-router'
+
+/**
+ * The page's dictionary, served with the status.
+ *
+ * The Host picks the language from the request's `Accept-Language`, so the
+ * page reads in the interface language without carrying a translation of its
+ * own.
+ */
+const DICTIONARY = {
+  en: {
+    nav: 'Free model router',
+    title: 'Free model router',
+    subtitle: 'One model name, several keyless free lanes. When a lane runs out of quota, the next one answers.',
+    lanes: 'Lanes',
+    lane: 'Lane',
+    credential: 'Credential',
+    models: 'Models',
+    state: 'State',
+    ready: 'Ready',
+    cooling: 'Cooling down',
+    exhausted: 'Quota spent',
+    unknown: 'Not tried yet',
+    lastError: 'Last refusal',
+    totalModels: 'models in the catalog',
+    anonymous: 'no credential needed',
+    account: 'account needed',
+    credentialMissing: 'no credential — the lane is skipped',
+    credentialPresent: 'configured',
+    refresh: 'Refresh',
+    refreshing: 'Refreshing…',
+    failed: 'The router did not answer.',
+    sticky: 'answered last',
+    usage: 'Turns routed',
+    success: 'answered',
+    failure: 'refused',
+  },
+  zh: {
+    nav: '免费模型路由器',
+    title: '免费模型路由器',
+    subtitle: '一个模型名，多条免密免费通道。某条通道额度耗尽时，下一条自动接手。',
+    lanes: '通道',
+    lane: '通道',
+    credential: '凭据',
+    models: '模型',
+    state: '状态',
+    ready: '可用',
+    cooling: '冷却中',
+    exhausted: '额度已尽',
+    unknown: '尚未尝试',
+    lastError: '最近一次拒绝',
+    totalModels: '个模型在目录里',
+    anonymous: '无需凭据',
+    account: '需要账号',
+    credentialMissing: '没有凭据 —— 该通道会被跳过',
+    credentialPresent: '已配置',
+    refresh: '刷新',
+    refreshing: '刷新中…',
+    failed: '路由器没有响应。',
+    sticky: '上一轮回答的通道',
+    usage: '已路由轮次',
+    success: '回答成功',
+    failure: '被拒绝',
+  },
+}
+
+/**
+ * Pick the dictionary for one request.
+ *
+ * The host's own convention: the language tag's prefix decides, and anything
+ * unrecognised falls back to English.
+ */
+function dictionaryFor(acceptLanguage) {
+  const tag = String(acceptLanguage ?? '').split(',')[0]?.trim().toLowerCase() ?? ''
+  const primary = tag.split('-')[0]
+  if (primary === 'zh') return DICTIONARY.zh
+  return DICTIONARY.en
+}
+
 export function apply(ctx, config) {
   const logger = ctx.logger ?? console
 
@@ -145,6 +225,57 @@ export function apply(ctx, config) {
       return true
     })
   })
+
+  /**
+   * The settings page's one route: what the router is doing right now.
+   *
+   * The page is same-origin, so the request is checked against the host's
+   * own admission rule — a route that answered any origin would let a page
+   * in the user's browser read the lane table.
+   */
+  const webServer = ctx.get?.('webServer')
+  const connection = ctx.get?.('connection')
+  if (webServer !== undefined) {
+    const register = () => webServer.register({
+      kind: 'exact',
+      path: `${HOST_ROUTE}/status`,
+      handler: async (request, response) => {
+        const send = (status, payload) => {
+          const text = JSON.stringify(payload)
+          response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
+          response.end(text)
+        }
+        try {
+          if (request.method !== 'GET' && request.method !== 'HEAD') {
+            send(405, { ok: false, error: 'method not allowed' })
+            return
+          }
+          // Same-origin only. The host's admission rule is the authority on
+          // what counts as same-origin here.
+          if (connection?.requestRejection !== undefined) {
+            try {
+              if (connection.requestRejection(request) !== undefined) {
+                send(403, { ok: false, error: 'cross-origin request refused' })
+                return
+              }
+            } catch {
+              send(403, { ok: false, error: 'cross-origin request refused' })
+              return
+            }
+          }
+          const report = await router.report(readLaneCredential)
+          send(200, {
+            ...report,
+            locale: dictionaryFor(request.headers['accept-language']),
+          })
+        } catch (error) {
+          logger.warn?.(`free-router: the status route failed: ${error?.message ?? error}`)
+          send(500, { ok: false, error: 'the router could not answer' })
+        }
+      },
+    })
+    ctx.effect?.(register, 'free-router: the status route')
+  }
 
   logger.info?.(
     `free-router: ${router.catalog.length} models over ${router.channels.length} lanes`
